@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Splitly — Expense Splitter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #0B0B0C;
+    --bg-raised: #151517;
+    --bg-input: #1C1C1E;
+    --ink: #F5F1E8;
+    --ink-dim: #9A968C;
+    --gold: #C9A227;
+    --line: #262624;
+    --positive: #7FBF7F;
+    --negative: #E07A6B;
+
+    --font-display: 'Fraunces', serif;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    padding: 40px 20px 80px;
+  }
+
+  .wrap { max-width: 720px; margin: 0 auto; }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 32px;
+    margin-bottom: 4px;
+  }
+
+  h1 .gold-text { color: var(--gold); }
+
+  .subtitle {
+    color: var(--ink-dim);
+    font-size: 15px;
+    margin-bottom: 40px;
+  }
+
+  .panel {
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+
+  .panel h2 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  /* ---- form controls ---- */
+  input[type="text"], input[type="number"], select {
+    background: var(--bg-input);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+  }
+
+  input:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 1px;
+  }
+
+  input::placeholder { color: var(--ink-dim); }
+
+  .row { display: flex; gap: 10px; }
+
+  .btn {
+    background: var(--gold);
+    color: #0B0B0C;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+
+  .btn:hover { opacity: 0.85; }
+
+  .btn-small {
+    background: transparent;
+    color: var(--ink-dim);
+    border: 1px solid var(--line);
+    padding: 6px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .btn-small:hover { color: var(--negative); border-color: var(--negative); }
+
+  /* ---- people list ---- */
+  .people-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .person-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-input);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 6px 8px 6px 14px;
+    font-size: 14px;
+  }
+
+  .person-chip button {
+    background: none;
+    border: none;
+    color: var(--ink-dim);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .person-chip button:hover { color: var(--negative); }
+
+  /* ---- expense form ---- */
+  .split-with {
+    margin-top: 14px;
+  }
+
+  .split-with-label {
+    font-size: 13px;
+    color: var(--ink-dim);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .checkbox-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-input);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  /* ---- expense list ---- */
+  .expense-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+
+  .expense-row:last-child { border-bottom: none; }
+
+  .expense-main { flex: 1; }
+
+  .expense-desc { font-weight: 500; }
+
+  .expense-meta {
+    font-size: 12px;
+    color: var(--ink-dim);
+    margin-top: 2px;
+  }
+
+  .expense-amount {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--gold);
+    margin-right: 12px;
+  }
+
+  /* ---- balances ---- */
+  .balance-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+
+  .balance-row:last-child { border-bottom: none; }
+
+  .balance-amount.positive { color: var(--positive); }
+  .balance-amount.negative { color: var(--negative); }
+
+  /* ---- settle up ---- */
+  .settle-row {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+
+  .settle-row:last-child { border-bottom: none; }
+
+  .settle-row strong { color: var(--gold); }
+
+  .empty-note {
+    color: var(--ink-dim);
+    font-size: 14px;
+    font-style: italic;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>Splitly <span class="gold-text">·</span> Expense Splitter</h1>
+  <p class="subtitle">Add people, log shared expenses, and see who owes who.</p>
+
+  <!-- ============================================
+       PEOPLE
+       ============================================ -->
+  <div class="panel">
+    <h2>People</h2>
+    <div class="row">
+      <input type="text" id="person-input" placeholder="Add a name…" style="flex:1">
+      <button class="btn" id="add-person-btn">Add</button>
+    </div>
+    <ul class="people-list" id="people-list"></ul>
+  </div>
+
+  <!-- ============================================
+       ADD EXPENSE
+       ============================================ -->
+  <div class="panel">
+    <h2>Add an expense</h2>
+    <div class="row">
+      <input type="text" id="expense-desc" placeholder="What was it for? (e.g. Dinner)" style="flex:2">
+      <input type="number" id="expense-amount" placeholder="Amount" style="flex:1" min="0" step="0.01">
+    </div>
+    <div class="row" style="margin-top:10px">
+      <select id="expense-paid-by" style="flex:1"></select>
+    </div>
+    <div class="split-with">
+      <span class="split-with-label">Split between:</span>
+      <div class="checkbox-row" id="split-checkboxes"></div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="add-expense-btn">Add expense</button>
+    </div>
+  </div>
+
+  <!-- ============================================
+       EXPENSE LIST
+       ============================================ -->
+  <div class="panel">
+    <h2>Expenses</h2>
+    <div id="expense-list"><p class="empty-note">No expenses yet.</p></div>
+  </div>
+
+  <!-- ============================================
+       BALANCES
+       ============================================ -->
+  <div class="panel">
+    <h2>Balances</h2>
+    <div id="balance-list"><p class="empty-note">Add people and expenses to see balances.</p></div>
+  </div>
+
+  <!-- ============================================
+       SETTLE UP
+       ============================================ -->
+  <div class="panel">
+    <h2>Settle up</h2>
+    <div id="settle-list"><p class="empty-note">Nothing to settle yet.</p></div>
+  </div>
+</div>
+
+<script>
+  // ============================================
+  // STATE — saved to localStorage so it survives a page refresh
+  // ============================================
+  let people = JSON.parse(localStorage.getItem('splitly-people') || '[]');
+  let expenses = JSON.parse(localStorage.getItem('splitly-expenses') || '[]');
+
+  function saveState() {
+    localStorage.setItem('splitly-people', JSON.stringify(people));
+    localStorage.setItem('splitly-expenses', JSON.stringify(expenses));
+  }
+
+  // ============================================
+  // DOM references
+  // ============================================
+  const personInput = document.getElementById('person-input');
+  const peopleList = document.getElementById('people-list');
+  const paidBySelect = document.getElementById('expense-paid-by');
+  const splitCheckboxes = document.getElementById('split-checkboxes');
+  const expenseDesc = document.getElementById('expense-desc');
+  const expenseAmount = document.getElementById('expense-amount');
+  const expenseListEl = document.getElementById('expense-list');
+  const balanceListEl = document.getElementById('balance-list');
+  const settleListEl = document.getElementById('settle-list');
+
+  // ============================================
+  // PEOPLE
+  // ============================================
+  function addPerson() {
+    const name = personInput.value.trim();
+    if (!name) return;
+    if (people.includes(name)) { personInput.value = ''; return; }
+    people.push(name);
+    personInput.value = '';
+    saveState();
+    renderAll();
+  }
+
+  function removePerson(name) {
+    people = people.filter(p => p !== name);
+    // also remove them from any expense's split list; leave historical "paidBy" as-is for simplicity
+    expenses = expenses.filter(e => e.paidBy !== name);
+    expenses.forEach(e => { e.splitWith = e.splitWith.filter(n => n !== name); });
+    saveState();
+    renderAll();
+  }
+
+  function renderPeople() {
+    peopleList.innerHTML = '';
+    people.forEach(name => {
+      const li = document.createElement('li');
+      li.className = 'person-chip';
+      li.innerHTML = `<span>${escapeHtml(name)}</span>`;
+      const btn = document.createElement('button');
+      btn.textContent = '✕';
+      btn.setAttribute('aria-label', `Remove ${name}`);
+      btn.addEventListener('click', () => removePerson(name));
+      li.appendChild(btn);
+      peopleList.appendChild(li);
+    });
+
+    // refresh the "paid by" dropdown
+    paidBySelect.innerHTML = people.length
+      ? people.map(p => `<option value="${escapeAttr(p)}">${escapeHtml(p)} paid</option>`).join('')
+      : '<option value="">Add people first</option>';
+
+    // refresh split checkboxes (default: all checked)
+    splitCheckboxes.innerHTML = people.map(p => `
+      <label class="checkbox-item">
+        <input type="checkbox" class="split-check" value="${escapeAttr(p)}" checked>
+        ${escapeHtml(p)}
+      </label>
+    `).join('');
+  }
+
+  // ============================================
+  // EXPENSES
+  // ============================================
+  function addExpense() {
+    const desc = expenseDesc.value.trim();
+    const amount = parseFloat(expenseAmount.value);
+    const paidBy = paidBySelect.value;
+    const splitWith = Array.from(document.querySelectorAll('.split-check:checked')).map(c => c.value);
+
+    if (!desc || !amount || amount <= 0 || !paidBy || splitWith.length === 0) {
+      alert('Please fill in a description, a valid amount, who paid, and who to split with.');
+      return;
+    }
+
+    expenses.push({ id: Date.now(), desc, amount, paidBy, splitWith });
+    expenseDesc.value = '';
+    expenseAmount.value = '';
+    saveState();
+    renderAll();
+  }
+
+  function removeExpense(id) {
+    expenses = expenses.filter(e => e.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  function renderExpenses() {
+    if (expenses.length === 0) {
+      expenseListEl.innerHTML = '<p class="empty-note">No expenses yet.</p>';
+      return;
+    }
+    expenseListEl.innerHTML = expenses.map(e => `
+      <div class="expense-row">
+        <div class="expense-main">
+          <div class="expense-desc">${escapeHtml(e.desc)}</div>
+          <div class="expense-meta">${escapeHtml(e.paidBy)} paid · split with ${e.splitWith.map(escapeHtml).join(', ')}</div>
+        </div>
+        <span class="expense-amount">$${e.amount.toFixed(2)}</span>
+        <button class="btn-small" data-id="${e.id}">Remove</button>
+      </div>
+    `).join('');
+
+    expenseListEl.querySelectorAll('.btn-small').forEach(btn => {
+      btn.addEventListener('click', () => removeExpense(Number(btn.dataset.id)));
+    });
+  }
+
+  // ============================================
+  // BALANCE CALCULATION
+  // balance[person] = total they paid - total they owe (their share of expenses)
+  // positive balance = they're owed money; negative = they owe money
+  // ============================================
+  function calculateBalances() {
+    const balances = {};
+    people.forEach(p => { balances[p] = 0; });
+
+    expenses.forEach(e => {
+      const share = e.amount / e.splitWith.length;
+      if (balances[e.paidBy] !== undefined) balances[e.paidBy] += e.amount;
+      e.splitWith.forEach(p => {
+        if (balances[p] !== undefined) balances[p] -= share;
+      });
+    });
+
+    return balances;
+  }
+
+  function renderBalances(balances) {
+    if (people.length === 0) {
+      balanceListEl.innerHTML = '<p class="empty-note">Add people and expenses to see balances.</p>';
+      return;
+    }
+    balanceListEl.innerHTML = people.map(p => {
+      const bal = balances[p] || 0;
+      const cls = bal > 0.005 ? 'positive' : (bal < -0.005 ? 'negative' : '');
+      const label = bal > 0.005 ? 'is owed' : (bal < -0.005 ? 'owes' : 'is settled up');
+      return `
+        <div class="balance-row">
+          <span>${escapeHtml(p)}</span>
+          <span class="balance-amount ${cls}">${label} $${Math.abs(bal).toFixed(2)}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ============================================
+  // SETTLE-UP ALGORITHM
+  // Greedy approach: repeatedly match the person owed the most
+  // with the person who owes the most, until everyone is settled.
+  // This minimizes the number of payments needed.
+  // ============================================
+  function calculateSettlements(balances) {
+    const creditors = []; // people who are owed money
+    const debtors = [];   // people who owe money
+
+    Object.entries(balances).forEach(([name, bal]) => {
+      if (bal > 0.005) creditors.push({ name, amount: bal });
+      else if (bal < -0.005) debtors.push({ name, amount: -bal });
+    });
+
+    creditors.sort((a, b) => b.amount - a.amount);
+    debtors.sort((a, b) => b.amount - a.amount);
+
+    const settlements = [];
+    let i = 0, j = 0;
+
+    while (i < debtors.length && j < creditors.length) {
+      const debtor = debtors[i];
+      const creditor = creditors[j];
+      const payment = Math.min(debtor.amount, creditor.amount);
+
+      settlements.push({ from: debtor.name, to: creditor.name, amount: payment });
+
+      debtor.amount -= payment;
+      creditor.amount -= payment;
+
+      if (debtor.amount < 0.005) i++;
+      if (creditor.amount < 0.005) j++;
+    }
+
+    return settlements;
+  }
+
+  function renderSettlements(settlements) {
+    if (settlements.length === 0) {
+      settleListEl.innerHTML = '<p class="empty-note">Everyone is settled up.</p>';
+      return;
+    }
+    settleListEl.innerHTML = settlements.map(s => `
+      <div class="settle-row">
+        <strong>${escapeHtml(s.from)}</strong> pays <strong>${escapeHtml(s.to)}</strong> $${s.amount.toFixed(2)}
+      </div>
+    `).join('');
+  }
+
+  // ============================================
+  // Small helpers to keep user-typed text safe in HTML
+  // ============================================
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function escapeAttr(str) { return escapeHtml(str); }
+
+  // ============================================
+  // Master render + event wiring
+  // ============================================
+  function renderAll() {
+    renderPeople();
+    renderExpenses();
+    const balances = calculateBalances();
+    renderBalances(balances);
+    renderSettlements(calculateSettlements(balances));
+  }
+
+  document.getElementById('add-person-btn').addEventListener('click', addPerson);
+  personInput.addEventListener('keydown', e => { if (e.key === 'Enter') addPerson(); });
+  document.getElementById('add-expense-btn').addEventListener('click', addExpense);
+
+  renderAll();
+</script>
+
+</body>
+</html>
